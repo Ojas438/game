@@ -222,3 +222,11 @@ if __name__ == "__main__":
         commands[sys.argv[1]]()
     if sys.argv[1] in ("pick", "score"):
         build_website()
+    if sys.argv[1] == "score":
+        try:
+            sys.path.insert(0, os.path.join(HERE, "board"))
+            import make_graphs
+            make_graphs.graph_live_season()
+            print("Updated board/graph3_live_season.png")
+        except ImportError:
+            print("Skipped the board graph: matplotlib is not installed.")
