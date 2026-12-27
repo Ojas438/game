@@ -98,19 +98,26 @@ stack(x, w, [
     (("Why it matters", [
         "AI models learn from data. More data means more computing, and data centers use water to stay cool.",
         "Training GPT-3 may have used about 700,000 liters of fresh water (Li et al., 2023).",
-        "If extra data doesn't make AI more accurate, that water is wasted.",
-    ]), {"size": 27}),
+        "Many AI models could be trained more efficiently (Hoffmann et al., 2022). If extra data doesn't make AI more accurate, that water is wasted.",
+    ]), {"size": 24}),
     (("Question", [
         "How much training data does an NFL game prediction algorithm need before adding more data stops making a difference in its accuracy?",
-    ]), {"size": 30}),
+    ]), {"size": 27}),
     (("Hypothesis", [
         "Once the algorithm learns from about 80% of the games, the last 20% will change its accuracy by less than 1 percentage point, because the extra games will mostly repeat patterns it already learned.",
-    ]), {"size": 28}),
+    ]), {"size": 25}),
     (("Background", [
-        "Old data can mislead a model when things change. This is called concept drift (Gama et al., 2014).",
-        "Using only the most useful data can work as well as using more (Sorscher et al., 2022).",
-        "No study I found compared identical NFL predictors trained on different amounts of data.",
-    ]), {"size": 26, "bullets": True}),
+        "Massey (1997) rated teams so that rating differences predict the score margin, like my algorithm.",
+        "NFL predictions improve as more games from the same season are added (Wolfson & Koopmeiners, 2015).",
+        "Old data can mislead a model when things change: concept drift (Gama et al., 2014).",
+        "The most useful data can work as well as more data (Sorscher et al., 2022).",
+    ]), {"size": 22, "bullets": True}),
+    (("Key words", [
+        "Training data: the past games a predictor learns from.",
+        "Predictor: one copy of the algorithm.",
+        "Accuracy: the percent of games picked correctly.",
+        "Margin of error: how far a result could be off just by luck.",
+    ]), {"size": 22, "bullets": True}),
 ], PAD, H - PAD)
 
 # ---- Middle panel: title, main graph, live test ----
@@ -132,8 +139,18 @@ draw.text((mx + mw // 2, y + 38), "KEY FINDING: accuracy stopped improving at ab
 draw.text((mx + mw // 2, y + 86), "Using all 1,604 games was no more accurate, and took about twice as long to train.",
           font=font(26), fill="white", anchor="mm")
 y += 150
-picture("graph3_live_season.png", mx + 40, y, mw - 80,
-        label="Live test: picks were locked before every game, starting in week 11.")
+g3 = Image.open(os.path.join(HERE, "graph3_live_season.png"))
+algo = (("How a predictor makes a pick", [
+    "predicted margin = home rating \u2212 away rating + home-field bonus + w\u2081\u00d7record + w\u2082\u00d7trend + w\u2083\u00d7draft + w\u2084\u00d7trades + w\u2085\u00d7roster",
+    "Each stat is the home team's value minus the away team's. Above 0: pick the home team. Below 0: pick the away team. With no data, it flips a coin.",
+    "To learn, it adjusts the ratings and weights 30 times until its predictions match the real scores of the games it learned from.",
+]), {"size": 23})
+algo_h = card(mx, 0, mw, *algo[0], **algo[1], measure=True)
+room = H - PAD - y - algo_h - 30 - 44
+g3w = min(mw - 80, int(room * g3.width / g3.height))
+y = picture("graph3_live_season.png", mx + (mw - g3w) // 2, y, g3w,
+            label="Live test: picks were locked before every game, starting in week 11.") + 10
+card(mx, y, mw, *algo[0], **algo[1])
 
 # ---- Right panel: methods, which data, conclusion ----
 rx, rw = LEFT + MID + PAD, LEFT - 2 * PAD
@@ -142,6 +159,14 @@ methods = (("Methods", [
     "Made 100 copies of one algorithm. The only difference: how many past games each learned from (0 to 1,604).",
     "Each predicts the score margin from team ratings, home field, record, trend, draft, trades and roster.",
     "Tested on 1,420 games (2021-2025), then live during the 2026 season.",
+]), {"bullets": True, "size": 21})
+results = (("Results in numbers", [
+    "No data (coin flip): 50.4%",
+    "Best: 62.5% with 947 games",
+    "All 1,604 games: 62.3%",
+    "Version 1, all 5,852 games: 60.9%",
+    "Without the roster stat: 60.0%",
+    "Live 2026 test: top predictors about 73%",
 ]), {"bullets": True, "size": 23})
 conclusion = (("Conclusion", [
     "My hypothesis was partly right: accuracy leveled off at about 55-60% of the data, not 80%.",
@@ -156,10 +181,11 @@ limits = (("Limitations & next steps", [
 g = Image.open(os.path.join(HERE, "graph2_which_data.png"))
 graph_h = int(g.height * (rw - 16) / g.width) + 16
 note_h = 60
-parts = [card(rx, 0, rw, *c[0], **c[1], measure=True) for c in (methods, conclusion, limits)]
-gap = max(26, (H - 2 * PAD - sum(parts) - graph_h - note_h) // 4)
+parts = [card(rx, 0, rw, *c[0], **c[1], measure=True) for c in (methods, results, conclusion, limits)]
+gap = max(18, (H - 2 * PAD - sum(parts) - graph_h - note_h) // 5)
 y = PAD
 y = card(rx, y, rw, *methods[0], **methods[1]) + gap
+y = card(rx, y, rw, *results[0], **results[1]) + gap
 y = picture("graph2_which_data.png", rx + 8, y, rw - 16) + gap
 y = card(rx, y, rw, *conclusion[0], **conclusion[1]) + gap
 y = card(rx, y, rw, *limits[0], **limits[1]) + gap
