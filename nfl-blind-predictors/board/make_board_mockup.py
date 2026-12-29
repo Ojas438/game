@@ -4,8 +4,8 @@ Usage:
     python board/make_board_mockup.py
 
 Uses the real graphs from board/. Writes board/board_mockup.png.
-A standard tri-fold board is 48 x 36 inches: two 12-inch side panels and a
-24-inch middle panel. This picture is drawn at 60 pixels per inch.
+The board is 40 x 28 inches: two 10-inch side panels and a 20-inch middle
+panel. This picture is drawn at 72 pixels per inch.
 """
 
 import os
@@ -14,10 +14,10 @@ import textwrap
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PPI = 60
-W, H = 48 * PPI, 36 * PPI
-LEFT, MID = 12 * PPI, 24 * PPI
-PAD = int(0.5 * PPI)
+PPI = 72
+W, H = 40 * PPI, 28 * PPI
+LEFT, MID = 10 * PPI, 20 * PPI
+PAD = int(0.4 * PPI)
 
 BOARD = "#f4f1ea"
 CARD = "#ffffff"
@@ -98,7 +98,7 @@ stack(x, w, [
     (("Why it matters", [
         "AI models learn from data. More data means more computing, and data centers use water to stay cool.",
         "Training GPT-3 may have used about 700,000 liters of fresh water (Li et al., 2023).",
-        "Many AI models could be trained more efficiently (Hoffmann et al., 2022). If extra data doesn't make AI more accurate, that water is wasted.",
+        "If extra data doesn't make AI more accurate, that water is wasted.",
     ]), {"size": 24}),
     (("Question", [
         "How much training data does an NFL game prediction algorithm need before adding more data stops making a difference in its accuracy?",
@@ -107,14 +107,12 @@ stack(x, w, [
         "Once the algorithm learns from about 80% of the games, the last 20% will change its accuracy by less than 1 percentage point, because the extra games will mostly repeat patterns it already learned.",
     ]), {"size": 25}),
     (("Background", [
-        "Massey (1997) rated teams so that rating differences predict the score margin, like my algorithm.",
-        "NFL predictions improve as more games from the same season are added (Wolfson & Koopmeiners, 2015).",
+        "Massey (1997) rated teams so rating differences predict the score margin, like my algorithm.",
         "Old data can mislead a model when things change: concept drift (Gama et al., 2014).",
         "The most useful data can work as well as more data (Sorscher et al., 2022).",
     ]), {"size": 22, "bullets": True}),
     (("Key words", [
         "Training data: the past games a predictor learns from.",
-        "Predictor: one copy of the algorithm.",
         "Accuracy: the percent of games picked correctly.",
         "Margin of error: how far a result could be off just by luck.",
     ]), {"size": 22, "bullets": True}),
@@ -131,7 +129,7 @@ draw.text((mx + mw // 2, PAD + 140), sub, font=sf, fill="white", anchor="mm")
 draw.text((mx + mw // 2, PAD + 222), "[Your name]  \u2022  [School]  \u2022  Grade 7", font=font(26), fill=GRAY, anchor="mm")
 
 y = PAD + 270
-y = picture("graph1_accuracy.png", mx + 20, y, mw - 40) + 10
+y = picture("graph1_accuracy.png", mx + 150, y, mw - 300) + 10
 # Key finding banner.
 draw.rectangle([mx, y, mx + mw, y + 120], fill=ORANGE)
 draw.text((mx + mw // 2, y + 38), "KEY FINDING: accuracy stopped improving at about 900 games.",
@@ -165,7 +163,6 @@ results = (("Results in numbers", [
     "Best: 62.5% with 947 games",
     "All 1,604 games: 62.3%",
     "Version 1, all 5,852 games: 60.9%",
-    "Without the roster stat: 60.0%",
     "Live 2026 test: top predictors about 73%",
 ]), {"bullets": True, "size": 23})
 conclusion = (("Conclusion", [
@@ -180,20 +177,19 @@ limits = (("Limitations & next steps", [
 ]), {"bullets": True, "size": 22})
 g = Image.open(os.path.join(HERE, "graph2_which_data.png"))
 graph_h = int(g.height * (rw - 16) / g.width) + 16
-note_h = 60
+note_h = 75
 parts = [card(rx, 0, rw, *c[0], **c[1], measure=True) for c in (methods, results, conclusion, limits)]
-gap = max(18, (H - 2 * PAD - sum(parts) - graph_h - note_h) // 5)
+gap = max(12, (H - 2 * PAD - sum(parts) - graph_h - note_h) // 5)
 y = PAD
 y = card(rx, y, rw, *methods[0], **methods[1]) + gap
 y = card(rx, y, rw, *results[0], **results[1]) + gap
 y = picture("graph2_which_data.png", rx + 8, y, rw - 16) + gap
 y = card(rx, y, rw, *conclusion[0], **conclusion[1]) + gap
 y = card(rx, y, rw, *limits[0], **limits[1]) + gap
-for i, line in enumerate(["Thanks to my dad for proofreading. AI help: an AI",
-                          "assistant (Claude) wrote the code and ran the",
-                          "experiments. I designed the project and wrote",
-                          "the paper."]):
-    draw.text((rx, y + i * 26), line, font=font(19), fill=GRAY)
+for i, line in enumerate(["Thanks to my dad for proofreading. AI help: Claude wrote",
+                          "the code and ran the experiments. I designed the",
+                          "project and wrote the paper."]):
+    draw.text((rx, y + i * 22), line, font=font(17), fill=GRAY)
 
 img.save(os.path.join(HERE, "board_mockup.png"))
 print("Wrote board/board_mockup.png", img.size)
