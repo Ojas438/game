@@ -163,7 +163,7 @@ results = (("Results in numbers", [
     "Best: 62.5% with 947 games",
     "All 1,604 games: 62.3%",
     "Version 1, all 5,852 games: 60.9%",
-    "Live 2026 test: top predictors about 73%",
+    "Live 2026 test: best predictors 72%",
 ]), {"bullets": True, "size": 23})
 conclusion = (("Conclusion", [
     "My hypothesis was partly right: accuracy leveled off at about 55-60% of the data, not 80%.",
