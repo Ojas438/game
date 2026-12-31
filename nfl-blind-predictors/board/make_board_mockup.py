@@ -186,9 +186,9 @@ y = card(rx, y, rw, *results[0], **results[1]) + gap
 y = picture("graph2_which_data.png", rx + 8, y, rw - 16) + gap
 y = card(rx, y, rw, *conclusion[0], **conclusion[1]) + gap
 y = card(rx, y, rw, *limits[0], **limits[1]) + gap
-for i, line in enumerate(["Thanks to my dad for proofreading. AI help: Claude wrote",
-                          "the code and ran the experiments. I designed the",
-                          "project and wrote the paper."]):
+for i, line in enumerate(["Thanks to my dad and brother for proofreading. AI help:",
+                          "Claude wrote the code and ran the experiments.",
+                          "I designed the project and wrote the paper."]):
     draw.text((rx, y + i * 22), line, font=font(17), fill=GRAY)
 
 img.save(os.path.join(HERE, "board_mockup.png"))
