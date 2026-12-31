@@ -29,7 +29,7 @@ def graph(name, width):
     return f'<div class="cut" style="width:{width}"><img src="{img(name)}" style="width:100%"></div>'
 
 
-pages = []  # (orientation, label, content)
+pages = []  # pieces: (orientation, label, content); grouped onto pages below
 P, L = "portrait", "landscape"
 
 pages.append((L, "MIDDLE PANEL, top: title banner (about 10 in wide)",
@@ -98,7 +98,7 @@ css = f"""
 .portrait {{ page: portrait-page; }} .landscape {{ page: landscape-page; }}
 body {{ margin:0; font-family: 'DejaVu Sans', Arial, sans-serif; color:#1d1d1d; }}
 .page {{ break-after: page; }} .page:last-child {{ break-after: auto; }}
-.label {{ font-size:10pt; color:#888; margin-bottom:.2in; }}
+.label {{ font-size:9pt; color:#888; margin-bottom:.12in; }} .pagenum {{ font-size:9pt; color:#aaa; text-align:right; }}\n.piece {{ margin-bottom:.3in; break-inside: avoid; }}
 .cut {{ outline: 1.5px dashed #aaa; outline-offset: .12in; background:#fff; margin-left:.12in; margin-top:.12in; }}
 .head {{ color:#fff; font-weight:bold; font-size:28pt; padding:.1in .18in; }}
 .body {{ padding:.1in .2in .15in; line-height:1.3; }}
@@ -106,9 +106,20 @@ body {{ margin:0; font-family: 'DejaVu Sans', Arial, sans-serif; color:#1d1d1d; 
 .banner {{ background:{BLUE}; color:#fff; text-align:center; padding:.25in .2in; }}
 .banner .t {{ font-weight:bold; font-size:34pt; }} .banner .s {{ font-size:24pt; margin-top:.1in; }}
 """
+
+# Two pieces to a page wherever they fit (indexes into the piece list above).
+GROUPS = [[0], [1], [3], [2, 4],            # middle panel (landscape)
+          [5, 6], [7, 8], [9, 10],          # left panel, then Methods
+          [11, 12], [13, 14, 15]]           # rest of the right panel
 doc = ["<!DOCTYPE html><html><head><meta charset='utf-8'><style>", css, "</style></head><body>"]
-for n, (orient, label, content) in enumerate(pages, 1):
-    doc.append(f'<div class="page {orient}"><div class="label">Page {n} of {len(pages)} \u2022 {html.escape(label)} \u2022 cut along the dotted line</div>{content}</div>')
+for n, idx in enumerate(GROUPS, 1):
+    orient = pages[idx[0]][0]
+    doc.append(f'<div class="page {orient}"><div class="pagenum">Page {n} of {len(GROUPS)}</div>')
+    for i in idx:
+        _, label, content = pages[i]
+        doc.append(f'<div class="piece"><div class="label">{html.escape(label)} \u2022 cut along the dotted line</div>{content}</div>')
+    doc.append("</div>")
+assert sorted(i for g in GROUPS for i in g) == list(range(len(pages)))
 doc.append("</body></html>")
 os.makedirs(OUT, exist_ok=True)
 src = os.path.join(OUT, "board_pieces.html")
@@ -119,4 +130,4 @@ const {{chromium}} = require('playwright');
 (async () => {{ const b = await chromium.launch(); const p = await b.newPage();
   await p.goto('file://{src}'); await p.pdf({{path: '{pdf}', preferCSSPageSize: true, printBackground: true}});
   await b.close(); }})();"""], check=True)
-print("Wrote", pdf, len(pages), "pages")
+print("Wrote", pdf, len(GROUPS), "pages")
